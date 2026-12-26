@@ -34,3 +34,9 @@ Hoạch định & dự báo: Dự báo (15 mô hình, gồm trung bình giản �
 - `npm test` — kiểm thử phần tính toán và báo cáo (136 test, đối chiếu giá trị giáo trình và vét cạn).
 - Tự kiểm tra trong Excel: tạo file rỗng `.selftest` trong thư mục server (bản cài: `~/Library/Application Support/OMQM-Lite/app`), mở pane trong workbook **trống**; add-in chạy mọi mô hình với ví dụ mẫu, so từng ô công thức Excel với số JavaScript và ghi `selftest.log`. Nội dung file là bộ lọc theo tên mô hình (ví dụ `decision.tree`); khi nội dung file đổi, pane tự tải lại và chạy lại. **Xoá `.selftest` khi xong.**
 - Cấu trúc: `lib/` thuật toán thuần; `src/core/` bố cục báo cáo, định dạng, đọc/ghi workbook; `src/modules/` mỗi module khai báo bảng nhập, parse, solve, summary, report; `docs/audit.html` báo cáo audit.
+
+## Bản chạy độc lập (một file HTML, không cần Excel)
+
+`OMQM-Lite.html` chứa đủ 101 mô hình trong một file, chạy offline bằng Edge/Chrome: bấm đúp để mở. Có bảng nhập (dán được từ Excel), sơ đồ, in PDF, xuất `.xlsx` với công thức sống. Biểu đồ trong file `.xlsx` là ảnh.
+Tạo lại sau khi sửa mã: `bun tools/build-standalone.mjs`. Mã riêng của bản này ở `src/web/`; `src/app.js`, các module và bộ giải dùng chung với add-in.
+Dùng bản này cho Excel 2016/2019 bản mua đứt, nơi khung add-in có thể trắng do nhân trình duyệt cũ.

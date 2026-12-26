@@ -1,0 +1,29 @@
+:root { color-scheme: light; --bg: #ffffff; --soft: #f3f6f4; --line: #dbe3df; --ink: #17201c; --muted: #5b6862; --accent: #1d6b48; --accent-ink: #fff; --accent-soft: #e3f1ea; --input: #fff6dd; --err: #b3261e; --err-soft: #fbe7e5; --warn: #8a5a00; }
+body { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: 100vh; font-size: 14px; }
+#app { height: 100vh; overflow: auto; border-right: 1px solid var(--line); }
+.search { width: 100%; }
+#book { display: flex; flex-direction: column; height: 100vh; min-width: 0; background: var(--soft); }
+#book .bar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+#book .bar span { flex: 1; }
+#book .bar button, #book .add, #book figcaption button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+#book .bar button:not(:disabled):hover, #book .add:hover, #book figcaption button:hover { border-color: var(--accent); }
+#book .bar button:disabled { opacity: .5; cursor: default; }
+#book .sheet { flex: 1; overflow: auto; padding: 18px 20px 40px; background: var(--bg); }
+#book h2 { margin: 0 0 4px; font-size: 18px; }
+#book .muted { color: var(--muted); margin: 0 0 14px; max-width: 80ch; }
+#book .intro { max-width: 62ch; margin: 6vh auto; line-height: 1.6; } #book .intro h1 { margin: 0 0 6px; } #book .intro li { margin: 6px 0; }
+#book .tabs { display: flex; overflow-x: auto; border-top: 1px solid var(--line); min-height: 36px; padding: 0 8px; }
+#book .tab { display: flex; align-items: center; white-space: nowrap; border-right: 1px solid var(--line); color: var(--muted); }
+#book .tab.on { background: var(--bg); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+#book .tab button { border: 0; background: none; padding: 8px 4px 8px 12px; font-weight: inherit; } #book .tab .x { padding: 8px 10px 8px 4px; color: var(--muted); }
+#book table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.grid th { background: var(--accent); } .grid th, .grid td { border: 1px solid #c9d6cf; padding: 0; }
+.grid input { width: 100%; border: 0; padding: 6px 8px; background: var(--input); font: inherit; } .grid th input { background: transparent; color: #fff; font-weight: 600; text-align: center; }
+.grid input.num { text-align: right; } .grid input:focus { outline: 2px solid var(--accent); outline-offset: -2px; } .grid input.bad { background: var(--err-soft); outline: 2px solid var(--err); }
+.grid .n { background: var(--soft); color: var(--muted); text-align: center; padding: 0 6px; font-size: 12px; } .grid .n button { border: 0; background: none; color: var(--muted); padding: 4px; }
+#book .add { margin-top: 10px; }
+.rep td { padding: 4px 10px; } .rep .title { font-size: 18px; font-weight: 700; padding-left: 0; } .rep .sub { color: var(--muted); font-style: italic; padding-left: 0; } .rep .block { color: var(--accent); font-weight: 700; padding-left: 0; }
+.rep .bx { border: 1px solid #c9d6cf; } .rep .header { background: var(--accent); color: #fff; font-weight: 600; text-align: center; } .rep td.label { font-weight: 500; } .rep .input { background: var(--input); } .rep .result { background: #e8f4ee; } .rep .hl { background: #fce8b2; font-weight: 700; } .rep .r { text-align: right; }
+#book figure { margin: 0 0 18px; max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px; } #book figure svg { display: block; max-width: 100%; height: auto; } #book figcaption { padding-top: 6px; }
+@media (max-width: 760px) { body { display: block; height: auto; } #app, #book { height: auto; } #app { border-right: 0; } #book { min-height: 70vh; } }
+@media print { @page { size: A4 landscape; margin: 12mm; } body { display: block; height: auto; } #app, #book .bar, #book .tabs, #book figcaption, .add { display: none !important; } #book, #book .sheet { display: block; height: auto; overflow: visible; padding: 0; } #book figure { border: 0; padding: 0; break-inside: avoid; } #book figure svg { max-width: 100%; height: auto; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

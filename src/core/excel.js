@@ -171,13 +171,13 @@ async function addTree(ctx, ws, ch) {
 	await ctx.sync();
 	// every step is synced on its own so a failure names the call that caused it
 	const step = async (what, fn) => { try { const r = fn(); await ctx.sync(); return r; } catch (e) { throw new Error(`${what}: ${(e && e.message) || e}`); } };
-	const L0 = tl.left + 20, T0 = tl.top + 30, T = ch.tree;
+	const L0 = tl.left + 20, T0 = tl.top + 64, T = ch.tree, short = (v, d) => v.toLocaleString('vi-VN', { maximumFractionDigits: d });
 	const pos = new Map(T.nodes.map((n) => [n.id, { x: L0 + n.x * CW, y: T0 + n.y * RH, n }]));
-	await step('tiêu đề', () => { const t = ws.shapes.addTextBox(ch.title); t.left = tl.left; t.top = tl.top; t.width = 260; t.height = 22; return t; });
+	await step('tiêu đề', () => { const t = ws.shapes.addTextBox(ch.title); t.left = tl.left; t.top = tl.top; t.width = 460; t.height = 22; return t; });
 	for (const e of T.edges) {
 		const a = pos.get(e.from), b = pos.get(e.to);
 		await step('đường nhánh', () => { const ln = ws.shapes.addLine(a.x + R, a.y, b.x - R, b.y); ln.lineFormat.color = e.best ? '#1D6B48' : e.onPath ? '#5B6862' : '#9AA8A1'; ln.lineFormat.weight = e.best ? 3 : 1; return ln; }); // note: Excel rejects fractional line weights such as 2.5
-		const txt = [e.name, e.prob !== null && e.prob !== undefined ? `p=${e.prob}` : '', e.value ? String(e.value) : ''].filter(Boolean).join(' · ') || ' ';
+		const txt = [e.name, e.prob !== null && e.prob !== undefined ? `p=${short(e.prob, 4)}` : '', e.value ? short(e.value, 2) : ''].filter(Boolean).join(' · ') || ' ';
 		const tb = await step('nhãn nhánh', () => { const t = ws.shapes.addTextBox(txt); t.left = a.x + R + 4; t.top = b.y - 16; t.width = CW - R * 2 - 8; t.height = 16; t.textFrame.textRange.font.size = 8; return t; });
 		await step('nhãn trong suốt', () => { tb.lineFormat.visible = false; tb.fill.clear(); }).catch(() => {}); // cosmetic only
 	}
@@ -185,7 +185,7 @@ async function addTree(ctx, ws, ch) {
 		const { x, y } = pos.get(n.id), size = n.type === 'end' ? 7 : R * 2;
 		await step('nút', () => { const sh = ws.shapes.addGeometricShape(n.type === 'chance' ? Excel.GeometricShapeType.ellipse : Excel.GeometricShapeType.rectangle); sh.left = x - size / 2; sh.top = y - size / 2; sh.width = size; sh.height = size; sh.fill.setSolidColor(n.type === 'decision' ? '#1D6B48' : n.type === 'chance' ? '#FFF6DD' : '#5B6862'); return sh; });
 		if (n.type !== 'end') {
-			const lb = await step('nhãn nút', () => { const t = ws.shapes.addTextBox(String(Math.round(n.ev * 100) / 100)); t.left = x - 30; t.top = y - R - 17; t.width = 60; t.height = 16; t.textFrame.textRange.font.size = 9; t.textFrame.textRange.font.bold = true; return t; });
+			const lb = await step('nhãn nút', () => { const t = ws.shapes.addTextBox(short(n.ev, 2)); t.left = x - 30; t.top = y - R - 17; t.width = 60; t.height = 16; t.textFrame.textRange.font.size = 9; t.textFrame.textRange.font.bold = true; return t; });
 			await step('nhãn nút trong suốt', () => { lb.lineFormat.visible = false; lb.fill.clear(); }).catch(() => {}); // cosmetic only
 		}
 	}

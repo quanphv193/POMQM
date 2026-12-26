@@ -12,6 +12,13 @@ export function numFmt(fmt, decimals = 2) {
 	}
 }
 
+// "money" drops decimals, which is right for 49.200 but turns 7,36 (triệu đồng) into 7.
+// Small amounts that are not whole numbers therefore keep their decimals.
+export const smallMoney = (values) => {
+	const n = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
+	return n.some((v) => Math.abs(v - Math.round(v)) > 1e-9) && n.every((v) => Math.abs(v) < 1000);
+};
+
 // Same formats for the task pane (vi-VN).
 export function fmtValue(v, fmt, decimals = 2) {
 	if (v === null || v === undefined || v === '') return '–';
@@ -20,7 +27,7 @@ export function fmtValue(v, fmt, decimals = 2) {
 	const nf = (min, max) => v.toLocaleString('vi-VN', { minimumFractionDigits: min, maximumFractionDigits: max });
 	switch (fmt) {
 		case 'int': return nf(0, 0);
-		case 'money': return nf(0, 0);
+		case 'money': return smallMoney([v]) ? nf(0, decimals) : nf(0, 0);
 		case 'pct': return (v * 100).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: Math.max(1, decimals - 1) }) + ' %';
 		case 'prob': return nf(4, 4);
 		default: return nf(0, decimals);

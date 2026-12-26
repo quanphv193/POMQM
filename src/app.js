@@ -5,6 +5,7 @@ import { createInputTable, readInputTable, writeReport, selectInputCell, activat
 import { InputError } from './core/errors.js';
 import { fmtValue } from './core/format.js';
 
+const WEB = !!globalThis.OMQM_WEB; // standalone version: no Excel around the pane
 const app = document.getElementById('app');
 const settings = loadSettings();
 const state = { view: 'home', q: '', moduleId: null, modelId: null, result: null, error: null, busy: false, tableInfo: null, lastSheet: null, warnings: [], preview: null, share: null, paste: false, note: null };
@@ -15,6 +16,7 @@ const h = (strings, ...vals) => strings.reduce((a, s, i) => a + s + (i < vals.le
 
 Office.onReady(async () => {
 	render();
+	if (WEB) return;
 	// Development only: the local server answers 200 here while a ".selftest" flag file exists.
 	try {
 		const flag = await fetch('/__selftest', { cache: 'no-store' });
@@ -106,11 +108,11 @@ function moduleView() {
 			<label class="check"><input type="checkbox" id="sample" ${settings.sample ? 'checked' : ''}> Điền sẵn ví dụ trong giáo trình</label>
 			${dims ? `<div class="${dimList.length > 1 ? 'row2' : ''}">${dims}</div>` : ''}
 			<button class="btn" id="create">Tạo bảng nhập trên sheet mới</button>
-			<div <div class="row2"><button class="btn" id="savej">Lưu bài (.json)</button><button class="btn" id="loadj">Mở bài (.json)</button></div>
-			<div <input type="file" id="jfile" accept=".json,application/json" hidden>
-			<div ${state.share ? `<textarea id="sharebox" readonly rows="5" style="width:100%;font:11px monospace">${esc(state.share)}</textarea><button class="link" id="copyj">Sao chép nội dung ›</button>` : ''}
-			<div <button class="link" id="pastej">${state.paste ? 'Ẩn ô dán' : 'Hoặc dán nội dung bài đã lưu ›'}</button>
-			<div ${state.paste ? '<textarea id="pastebox" rows="5" style="width:100%;font:11px monospace" placeholder="Dán nội dung file .json vào đây"></textarea><button class="btn" id="openpaste">Mở nội dung đã dán</button>' : ''}
+			<div class="row2"><button class="btn" id="savej">Lưu bài (.json)</button><button class="btn" id="loadj">Mở bài (.json)</button></div>
+			<input type="file" id="jfile" accept=".json,application/json" hidden>
+			${state.share ? `<textarea id="sharebox" readonly rows="5" style="width:100%;font:11px monospace">${esc(state.share)}</textarea><button class="link" id="copyj">Sao chép nội dung ›</button>` : ''}
+			<button class="link" id="pastej">${state.paste ? 'Ẩn ô dán' : 'Hoặc dán nội dung bài đã lưu ›'}</button>
+			${state.paste ? '<textarea id="pastebox" rows="5" style="width:100%;font:11px monospace" placeholder="Dán nội dung file .json vào đây"></textarea><button class="btn" id="openpaste">Mở nội dung đã dán</button>' : ''}
 			<div class="status">${ti ? `Sẽ dùng bảng trên sheet <b>${esc(ti.sheet)}</b> (${ti.rows} dòng).` : 'Chưa có bảng nhập cho module này trong file.'}</div>
 		</section>
 		${params ? `<section class="step"><h2><span class="n">2</span>Tham số</h2>${params}</section>` : ''}
@@ -233,7 +235,7 @@ async function solve() {
 		const input = mod.parse(table, model, p);
 		const res = mod.solve(input, model, p);
 		res._names = res._names ?? input.names;
-		state.preview = mod.preview ? mod.preview(input, res, model, p) : null;
+		state.preview = mod.preview && !WEB ? mod.preview(input, res, model, p) : null;
 		const spec = mod.report(input, res, model, p);
 		const out = await writeReport('KQ ' + mod.name.split(' (')[0], spec, settings.decimals);
 		Object.assign(state, { result: res, lastSheet: out.sheet, warnings: out.warnings });
@@ -265,8 +267,8 @@ async function saveJson() {
 		const data = { app: 'omqm-lite', version: 1, module: mod.id, model: model.id, params: paramValues(mod, model), dims: dimValues(mod, model), header: t.header, rows: t.rows, saved: new Date().toISOString() };
 		const text = JSON.stringify(data, null, 1);
 		const ok = tryDownload(`omqm-${mod.id}-${model.id}.json`, text);
-		state.share = text; state.error = null;
-		state.note = ok ? 'Đã gửi file .json tới thư mục Tải xuống. Nếu không thấy file, hãy sao chép nội dung bên dưới và dán vào một file .json.' : 'Trình duyệt không cho tải file. Hãy sao chép nội dung bên dưới và lưu vào file .json.';
+		state.share = WEB && ok ? null : text; state.error = null;
+		state.note = WEB && ok ? 'Đã lưu file .json vào thư mục Tải xuống.' : ok ? 'Đã gửi file .json tới thư mục Tải xuống. Nếu không thấy file, hãy sao chép nội dung bên dưới và dán vào một file .json.' : 'Trình duyệt không cho tải file. Hãy sao chép nội dung bên dưới và lưu vào file .json.';
 	} catch (e) { state.error = e instanceof InputError ? e.message : 'Không lưu được: ' + ((e && e.message) || e); }
 	render();
 }
@@ -293,7 +295,7 @@ async function applyLoad(text) {
 async function printSetup() {
 	try {
 		const r = await preparePrint(state.lastSheet);
-		state.note = `Đã đặt trang in cho sheet “${state.lastSheet}” (A4, ${r.landscape ? 'khổ ngang' : 'khổ dọc'}, vừa chiều ngang). Bấm Cmd+P → PDF → Lưu dạng PDF.`;
-	} catch (e) { state.note = 'Không đặt được trang in tự động (' + ((e && e.message) || e) + '). Bấm Cmd+P → PDF → Lưu dạng PDF.'; }
+		state.note = WEB ? 'Chọn “Save as PDF / Lưu dạng PDF” trong hộp thoại in.' : `Đã đặt trang in cho sheet “${state.lastSheet}” (A4, ${r.landscape ? 'khổ ngang' : 'khổ dọc'}, vừa chiều ngang). Bấm Cmd+P (Mac) hoặc Ctrl+P (Windows) rồi chọn lưu dạng PDF.`;
+	} catch (e) { state.note = 'Không đặt được trang in tự động (' + ((e && e.message) || e) + '). Bấm Cmd+P (Mac) hoặc Ctrl+P (Windows) rồi chọn lưu dạng PDF.'; }
 	render();
 }

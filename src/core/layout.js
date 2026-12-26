@@ -7,9 +7,13 @@
 //   { type: 'note', text },
 //   { type: 'chart', kind: 'line'|'gantt', title, table, x, series: [key] } ] }
 // A value is a number, a string, null, or { f: string | (R) => string, v } where v is the JS-computed value.
-import { addr, numFmt } from './format.js';
+import { addr, numFmt as baseFmt, smallMoney } from './format.js';
 
 export function layoutReport(spec, decimals = 2) {
+	const moneyOf = (v) => (v && typeof v === 'object' ? v.v : v);
+	const small = smallMoney(spec.blocks.flatMap((b) => [...(b.items || []).filter((it) => it.fmt === 'money').map((it) => moneyOf(it.value)),
+		...(b.columns || []).filter((c) => c.fmt === 'money').flatMap((c) => b.rows.map((r) => moneyOf(r.cells[c.key])))]));
+	const numFmt = (f, d) => baseFmt(f === 'money' && small ? 'num' : f, d);
 	const pos = {}; // id -> { r, c, kind, keys/cols }
 	let r = 0;
 	const ops = [];

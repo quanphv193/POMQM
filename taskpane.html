@@ -6,12 +6,23 @@
 </head><body>
 <div id="app" aria-live="polite"></div>
 <script>
-// Office.js comes from Microsoft's CDN; without a connection the pane would stay blank.
-setTimeout(function () {
-	if (typeof Office === 'undefined' && !document.getElementById('app').innerHTML) {
-		document.getElementById('app').innerHTML = '<div class="scroll"><div class="err">Không tải được Office.js từ Microsoft. Kiểm tra kết nối mạng rồi đóng và mở lại OM/QM Lite.</div></div>';
+// Plain ES5 on purpose: Excel 2016/2019 may open this pane in an old browser engine that cannot run app.js at all.
+// Whatever the reason, never leave the pane blank: say what happened and offer the standalone version.
+(function () {
+	var URL_WEB = 'https://quanphv193.github.io/POMQM/OMQM-Lite.html';
+	var old = !('noModule' in document.createElement('script'));
+	function show(why) {
+		var app = document.getElementById('app');
+		if (app.innerHTML) return;
+		app.innerHTML = '<div style="padding:16px;font:14px/1.5 Segoe UI,Arial,sans-serif"><b>Kh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c OM/QM Lite trong Excel n\u00e0y</b><p>' + why +
+			'</p><p>H\u00e3y d\u00f9ng b\u1ea3n ch\u1ea1y \u0111\u1ed9c l\u1eadp, \u0111\u1ee7 m\u00f4 h\u00ecnh v\u00e0 xu\u1ea5t \u0111\u01b0\u1ee3c ra Excel. M\u1edf \u0111\u1ecba ch\u1ec9 n\u00e0y b\u1eb1ng Edge ho\u1eb7c Chrome:</p><p><a target="_blank" href="' + URL_WEB + '">' + URL_WEB + '</a></p></div>';
 	}
-}, 8000);
+	var OLD = 'Phi\u00ean b\u1ea3n Excel n\u00e0y d\u00f9ng nh\u00e2n tr\u00ecnh duy\u1ec7t qu\u00e1 c\u0169 \u0111\u1ec3 ch\u1ea1y add-in.';
+	if (old) show(OLD);
+	setTimeout(function () {
+		show(typeof Office === 'undefined' ? 'Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c Office.js t\u1eeb Microsoft. Ki\u1ec3m tra k\u1ebft n\u1ed1i m\u1ea1ng r\u1ed3i \u0111\u00f3ng v\u00e0 m\u1edf l\u1ea1i.' : 'Add-in kh\u00f4ng kh\u1edfi \u0111\u1ed9ng \u0111\u01b0\u1ee3c.');
+	}, 10000);
+})();
 </script>
 <script type="module" src="src/app.js"></script>
 </body></html>
